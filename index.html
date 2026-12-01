@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111516">
+  <meta name="description" content="A browser-based pixel art editor and dithering studio.">
+  <title>Pixel Art &amp; Sprite Dither Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Pixel Art and Sprite Dither Lab home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-copy">
+          <strong>PIXEL ART <span>&amp;</span> DITHER LAB</strong>
+          <small>SPRITE WORKSHOP <b>·</b> 001</small>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="history-actions" aria-label="History controls">
+          <button class="icon-button" id="undoBtn" type="button" title="Undo (Ctrl/⌘ + Z)" aria-label="Undo" disabled><span aria-hidden="true">↶</span></button>
+          <button class="icon-button" id="redoBtn" type="button" title="Redo (Ctrl/⌘ + Shift + Z)" aria-label="Redo" disabled><span aria-hidden="true">↷</span></button>
+        </div>
+        <span class="topbar-divider"></span>
+        <button class="button button-quiet" id="clearBtn" type="button"><span aria-hidden="true">⌫</span> Clear</button>
+        <button class="button button-primary" id="exportBtn" type="button"><span aria-hidden="true">↓</span> Export PNG</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel left-panel" aria-label="Drawing tools and canvas settings">
+        <section class="panel-section">
+          <div class="section-heading"><span>01 / TOOLS</span><span class="section-hint">BASIC</span></div>
+          <div class="tool-grid" role="group" aria-label="Drawing tools">
+            <button class="tool-button is-active" type="button" data-tool="pencil" aria-pressed="true" title="Pencil (B)">
+              <span class="tool-icon" aria-hidden="true">✎</span><span>Pencil</span><kbd>B</kbd>
+            </button>
+            <button class="tool-button" type="button" data-tool="dither" aria-pressed="false" title="Dither brush (D)">
+              <span class="tool-icon dither-glyph" aria-hidden="true">▦</span><span>Dither</span><kbd>D</kbd>
+            </button>
+            <button class="tool-button" type="button" data-tool="fill" aria-pressed="false" title="Fill bucket (G)">
+              <span class="tool-icon" aria-hidden="true">▱</span><span>Fill</span><kbd>G</kbd>
+            </button>
+            <button class="tool-button" type="button" data-tool="eyedropper" aria-pressed="false" title="Eyedropper (I)">
+              <span class="tool-icon" aria-hidden="true">⌕</span><span>Pick</span><kbd>I</kbd>
+            </button>
+            <button class="tool-button" type="button" data-tool="eraser" aria-pressed="false" title="Eraser (E)">
+              <span class="tool-icon" aria-hidden="true">▰</span><span>Eraser</span><kbd>E</kbd>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section settings-section">
+          <div class="section-heading"><span>02 / CANVAS</span><span class="section-hint">SETUP</span></div>
+          <label class="field-label" for="gridSize">Grid dimensions</label>
+          <div class="select-wrap">
+            <select id="gridSize" class="select-control">
+              <option value="16">16 × 16 <span>· micro</span></option>
+              <option value="24">24 × 24</option>
+              <option value="32" selected>32 × 32 <span>· standard</span></option>
+            </select>
+            <span aria-hidden="true">⌄</span>
+          </div>
+          <label class="toggle-row" for="gridLines">
+            <span><strong>Grid lines</strong><small>Show pixel boundaries</small></span>
+            <input id="gridLines" type="checkbox" checked><span class="toggle-ui" aria-hidden="true"></span>
+          </label>
+        </section>
+
+        <section class="panel-section settings-section">
+          <div class="section-heading"><span>03 / SYMMETRY</span><span class="section-hint">MIRROR</span></div>
+          <div class="symmetry-options">
+            <label class="check-card"><input id="symHorizontal" type="checkbox"><span class="check-visual" aria-hidden="true">↔</span><span>Horizontal</span></label>
+            <label class="check-card"><input id="symVertical" type="checkbox"><span class="check-visual" aria-hidden="true">↕</span><span>Vertical</span></label>
+          </div>
+          <p class="micro-copy">Mirror each stroke across the canvas center.</p>
+        </section>
+
+        <section class="panel-section settings-section dither-settings" id="ditherSettings">
+          <div class="section-heading"><span>04 / DITHER</span><span class="section-hint">BRUSH</span></div>
+          <label class="field-label" for="ditherPattern">Pattern</label>
+          <div class="select-wrap">
+            <select id="ditherPattern" class="select-control">
+              <option value="bayer">Bayer 4 × 4</option>
+              <option value="checker">Checkerboard</option>
+            </select><span aria-hidden="true">⌄</span>
+          </div>
+          <div class="range-heading"><label class="field-label" for="ditherDensity">Ink density</label><output id="densityOutput">50%</output></div>
+          <input id="ditherDensity" class="range-control" type="range" min="0" max="100" value="50">
+          <div class="range-ends"><span>Secondary</span><span>Primary</span></div>
+        </section>
+        <div class="left-footer"><span class="status-dot"></span> LOCAL EDITOR <span class="footer-sep">/</span> AUTOSAFE SESSION</div>
+      </aside>
+
+      <section class="editor-column" aria-label="Pixel editor">
+        <div class="editor-toolbar">
+          <div class="editor-title"><span class="live-dot"></span><strong>SPRITE CANVAS</strong><span class="editor-subtitle">/ DRAWING SURFACE</span></div>
+          <div class="canvas-meta"><span id="dimensionLabel">32 × 32 PX</span><span class="meta-divider"></span><span id="zoomLabel">PIXEL VIEW</span></div>
+        </div>
+        <div class="canvas-stage" id="canvasStage">
+          <div class="canvas-frame">
+            <div class="canvas-corner corner-tl"></div><div class="canvas-corner corner-tr"></div>
+            <div class="canvas-corner corner-bl"></div><div class="canvas-corner corner-br"></div>
+            <canvas id="pixelCanvas" width="32" height="32" aria-label="Pixel art drawing canvas" tabindex="0"></canvas>
+          </div>
+          <div class="stage-bottom">
+            <span><span class="stage-key">DRAG</span> TO DRAW <span class="stage-divider">·</span> <span class="stage-key">CLICK</span> TO PLACE</span>
+            <span id="cursorPosition">X: -- &nbsp; Y: --</span>
+          </div>
+        </div>
+        <div class="editor-lowerbar">
+          <div class="active-tool-readout"><span class="readout-icon" id="activeToolIcon">✎</span><span><small>ACTIVE TOOL</small><strong id="activeToolName">Pencil</strong></span></div>
+          <div class="color-readout"><span class="readout-swatch" id="activeColorSwatch"></span><span><small>PRIMARY INK</small><strong id="activeColorValue">#9BBC0F</strong></span></div>
+          <div class="canvas-note"><span aria-hidden="true">✦</span> Every pixel has a purpose.</div>
+        </div>
+      </section>
+
+      <aside class="panel right-panel" aria-label="Color palette, sprite templates and preview">
+        <section class="panel-section palette-section">
+          <div class="section-heading"><span>05 / COLOR PALETTE</span><span class="section-hint">INKS</span></div>
+          <label class="field-label" for="paletteSelect">Color collection</label>
+          <div class="select-wrap">
+            <select id="paletteSelect" class="select-control">
+              <option value="gameboy">Mono Gameboy</option>
+              <option value="sunset">Sunset 8</option>
+              <option value="cyber">Cyber Neon</option>
+              <option value="earth">Earthy RPG</option>
+            </select><span aria-hidden="true">⌄</span>
+          </div>
+          <div class="swatch-grid" id="paletteSwatches" aria-label="Palette colors"></div>
+          <div class="selected-colors">
+            <label class="color-picker-row" for="primaryColor"><span class="picker-chip" id="primaryChip"></span><span><strong>Primary ink</strong><small id="primaryHex">#9BBC0F</small></span><input id="primaryColor" type="color" value="#9bbc0f" aria-label="Choose primary color"></label>
+            <label class="color-picker-row" for="secondaryColor"><span class="picker-chip secondary-chip" id="secondaryChip"></span><span><strong>Dither ink</strong><small id="secondaryHex">#0F380F</small></span><input id="secondaryColor" type="color" value="#0f380f" aria-label="Choose dither secondary color"></label>
+          </div>
+        </section>
+
+        <section class="panel-section templates-section">
+          <div class="section-heading"><span>06 / STARTER SPRITES</span><span class="section-hint">SEED</span></div>
+          <div class="template-grid">
+            <button class="template-card" type="button" data-template="heart"><span class="template-art heart-art" aria-hidden="true">♥</span><span>Heart</span></button>
+            <button class="template-card" type="button" data-template="smile"><span class="template-art smile-art" aria-hidden="true">☻</span><span>Smiley</span></button>
+            <button class="template-card" type="button" data-template="mushroom"><span class="template-art mushroom-art" aria-hidden="true">◓</span><span>Mushroom</span></button>
+            <button class="template-card" type="button" data-template="ship"><span class="template-art ship-art" aria-hidden="true">◆</span><span>Spaceship</span></button>
+          </div>
+        </section>
+
+        <section class="panel-section preview-section">
+          <div class="section-heading"><span>07 / LIVE PREVIEW</span><span class="section-hint preview-live"><i></i> LIVE</span></div>
+          <div class="preview-pair">
+            <div class="preview-card">
+              <div class="preview-label"><span>1× VIEW</span><span id="previewSizeSmall">32²</span></div>
+              <div class="preview-checker"><canvas id="previewOne" width="32" height="32" aria-label="One times sprite preview"></canvas></div>
+            </div>
+            <div class="preview-card zoom-card">
+              <div class="preview-label"><span>4× ZOOM</span><span>NEAREST</span></div>
+              <div class="preview-checker zoom-checker"><canvas id="previewFour" width="128" height="128" aria-label="Four times sprite preview"></canvas></div>
+            </div>
+          </div>
+          <p class="preview-note">Transparent pixels preview on a checkerboard.</p>
+        </section>
+
+        <section class="panel-section export-section">
+          <div class="section-heading"><span>08 / EXPORT SIZE</span><span class="section-hint">PNG</span></div>
+          <div class="export-options" role="group" aria-label="PNG export scale">
+            <label><input type="radio" name="exportScale" value="1"><span>1× Native</span></label>
+            <label><input type="radio" name="exportScale" value="8" checked><span>8× Crisp</span></label>
+          </div>
+          <button class="button button-primary export-wide" id="exportSideBtn" type="button"><span aria-hidden="true">↓</span> Export PNG</button>
+        </section>
+      </aside>
+    </main>
+    <footer class="app-footer"><span>PIXEL ART &amp; SPRITE DITHER LAB <b>©</b> 2026</span><span>BUILT FOR THE LOVE OF TINY THINGS <b>✦</b></span></footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
